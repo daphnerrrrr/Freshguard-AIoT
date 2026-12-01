@@ -19,7 +19,7 @@
 
 ## 執行方式
 * **線上展示網址（無需安裝，點擊即可操作）**：
-  👉[https://freshguard-aiott.netlify.app]([https://freshduardfinal.netlify.app](https://freshduardfinal.netlify.app))](https://freshguard-aiott.netlify.app)
+  👉[https://freshduardfinal.netlify.app](https://freshduardfinal.netlify.app)
 * **本機執行方式**：
   1. 下載本 Repository 中的 `index.html`。
   2. 使用任一瀏覽器（Chrome、Safari、Edge）雙擊開啟即可執行。
