@@ -1,4 +1,4 @@
-# Freshguard-AIoT# Freshguard - AIoT 智慧冰箱管理食材系統
+# Freshguard - AIoT 智慧冰箱管理食材系統
 
 ## 課程與學生資訊
 * **課號與課程名稱**：[BA5077 AIoT產品發展與實作]
