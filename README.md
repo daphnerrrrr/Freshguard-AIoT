@@ -34,3 +34,82 @@
 
 ## 與課程內容的關聯
 本專案實際應用課堂所學之生成式 AI 應用與提示詞設計（Prompt Engineering），將非結構化的冰箱食材清單轉化為結構化的食譜建議；同時結合 AIoT 感測器數據監控概念與前端資料持久化儲存設計，完成從專題構想到實際部署上線的完整 AI 應用開發流程。
+
+---
+
+## 期末專案更新：Raspberry Pi 與 AI 食材辨識
+
+本專案於期末進一步整合 Raspberry Pi 5、實體攝影機及 YOLO11n 物件辨識模型，將原本手動輸入食材名稱與數量的方式，改為 AI 自動拍照辨識。
+
+### 新增功能
+
+- 網頁遠端控制 Raspberry Pi 攝影機拍照。
+- YOLO 自動辨識食材名稱及數量。
+- Flask API 即時回傳辨識結果。
+- 使用者設定保存日期後，即可新增至冰箱庫存。
+- 保留原有溫度監控、到期提醒及料理推薦功能。
+
+### 系統架構
+
+FreshGuard 網頁 → HTTP API → Raspberry Pi → 攝影機拍照 → YOLO11n 辨識 → JSON 資料回傳 → 食材庫存管理
+
+### 程式檔案說明
+
+| 檔案 | 功能 |
+|---|---|
+| index.html | 智慧冰箱管理網頁 |
+| api.py | 攝影機控制及 AI 辨識服務 |
+| detect_food.py | YOLO 食材辨識測試 |
+| run_web.py | 本機網頁伺服器及 API 轉接 |
+| requirements.txt | Python 基本套件需求 |
+
+### 硬體整合版執行方式
+
+電腦與 Raspberry Pi 必須連接至相同且可互相通訊的區域網路。
+
+在 Raspberry Pi 安裝 Picamera2，並於可使用系統套件的 Python 虛擬環境中安裝 requirements.txt 所列套件，準備 YOLO11n 模型權重 yolo11n.pt。
+
+在 Raspberry Pi 終端機執行：
+
+```bash
+cd ~/FreshGuard
+source venv/bin/activate
+python api.py
+```
+
+確認 run_web.py 中的 Raspberry Pi IP 位址正確後，在 Mac 的專案資料夾中執行：
+
+```bash
+python3 run_web.py
+```
+
+使用瀏覽器開啟：
+
+http://127.0.0.1:8000/index.html
+
+### 實際測試成果
+
+使用兩顆蘋果進行實體攝影機拍照測試，成功透過 YOLO11n 辨識食材名稱與數量，並將辨識結果回傳至 FreshGuard 網頁。
+
+API 回傳結果：
+
+```json
+{
+  "foods": [
+    {"name": "蘋果", "quantity": 2}
+  ],
+  "success": true
+}
+```
+
+### 與課程內容的關聯
+
+本專案實際整合人工智慧、物聯網、邊緣運算、影像辨識、API 通訊及網頁介面設計，完成從硬體影像擷取、AI 模型推論到使用者介面呈現的完整 AIoT 產品原型。
+
+### 目前系統限制
+
+- 食材辨識種類受到預訓練模型限制。
+- 保存日期仍需由使用者設定。
+- 溫度監控目前使用模擬資料。
+- 實體拍照辨識需要 Raspberry Pi 與攝影機。
+- 原有 Netlify 線上展示版與本機硬體整合版為不同版本，線上展示版無法直接控制本機攝影機。
