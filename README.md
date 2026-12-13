@@ -132,5 +132,5 @@ API 回傳結果：
 
 透過 Flask API 串接 Raspberry Pi 與前端網頁，使用者可在網頁上觸發拍照辨識，取得食材名稱及數量，並設定保存日期後加入冰箱管理清單。
 
-![AIoT 網頁辨識成果](ai_demo.jpeg)
+![AIoT 網頁辨識成果](https://github.com/daphnerrrrr/Freshguard-AIoT/blob/main/ai_demo.jpeg?raw=true)
 
