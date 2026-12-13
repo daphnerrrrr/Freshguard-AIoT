@@ -134,3 +134,13 @@ API 回傳結果：
 
 ![AIoT 網頁辨識成果](https://github.com/daphnerrrrr/Freshguard-AIoT/blob/main/ai_demo.jpeg?raw=true)
 
+## 系統完整執行畫面與溫度變化
+
+以下為 FreshGuard 系統完整網頁執行畫面。系統中的模擬溫度資料每 5 秒更新一次，用來展示 IoT 溫度監控與異常警示功能。
+
+### 第一次截圖
+![完整網頁－第一次溫度](temperature_before.jpeg)
+
+### 5 秒後截圖
+![完整網頁－5秒後溫度變化](temperature_after_5s.jpeg)
+
