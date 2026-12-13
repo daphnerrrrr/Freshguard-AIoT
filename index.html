@@ -443,21 +443,10 @@
                 </div>
 
                 <form id="add-food-form" class="food-form" onsubmit="addFood(event)">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="food-name">食材名稱</label>
-                            <input type="text" id="food-name" placeholder="例如：雞蛋、番茄、牛奶" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="food-qty">數量 / 單位</label>
-                            <input type="text" id="food-qty" placeholder="例如：3顆" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="food-expiry">保存日期</label>
-                            <input type="date" id="food-expiry" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary full-width">➕ 新增至冰箱清單（自動儲存）</button>
+                    <button type="button" id="scan-btn" class="btn btn-primary full-width" onclick="scanFoods()">📷 AI 拍照辨識</button>
+                    <p id="scan-status" role="status" style="font-size:13px;margin:10px 0;color:#475569;">將要新增的食材放在鏡頭前，再按拍照辨識。</p>
+                    <div id="scan-results"></div>
+                    <button id="save-scan" type="submit" class="btn btn-primary full-width" disabled>➕ 新增至冰箱清單（自動儲存）</button>
                 </form>
 
                 <div class="drag-hint">
@@ -586,24 +575,63 @@
             });
         }
 
+        let pendingFoods = [];
+        async function scanFoods() {
+            const button = document.getElementById("scan-btn");
+            const save = document.getElementById("save-scan");
+            const status = document.getElementById("scan-status");
+            const area = document.getElementById("scan-results");
+            button.disabled = true;
+            save.disabled = true;
+            pendingFoods = [];
+            area.replaceChildren();
+            status.textContent = "正在拍照及辨識，請稍候…";
+            try {
+                const response = await fetch("/detect", {method: "POST", signal: AbortSignal.timeout(60000)});
+                const data = await response.json();
+                if (!response.ok || !data.success || !Array.isArray(data.foods)) throw new Error("辨識失敗");
+                pendingFoods = data.foods.filter(f => ["蘋果","香蕉","橘子","柳橙","花椰菜","紅蘿蔔"].includes(f.name) && Number.isSafeInteger(f.quantity) && f.quantity > 0);
+                for (const food of pendingFoods) {
+                    const row = document.createElement("div");
+                    row.className = "form-row";
+                    const info = document.createElement("div");
+                    info.className = "form-group";
+                    info.textContent = food.name + " × " + food.quantity + " 個";
+                    const group = document.createElement("div");
+                    group.className = "form-group";
+                    const label = document.createElement("label");
+                    label.textContent = "保存日期";
+                    const date = document.createElement("input");
+                    date.type = "date";
+                    date.required = true;
+                    label.appendChild(date);
+                    group.appendChild(label);
+                    row.append(info, group);
+                    area.appendChild(row);
+                    food.dateInput = date;
+                }
+                status.textContent = pendingFoods.length ? "辨識成功！請確認數量並選擇各食材保存日期。" : "未辨識到支援的食材，請調整位置後重拍。";
+                save.disabled = !pendingFoods.length;
+            } catch (error) {
+                status.textContent = "連線或辨識失敗，請確認樹莓派 API 正在執行，再試一次。";
+            } finally { button.disabled = false; }
+        }
+
         function addFood(event) {
             event.preventDefault();
-            const nameInput = document.getElementById("food-name");
-            const qtyInput = document.getElementById("food-qty");
-            const expiryInput = document.getElementById("food-expiry");
-
-            const name = nameInput.value.trim();
-            const qty = qtyInput.value.trim();
-            const expiry = expiryInput.value;
-            if (!name || !qty || !expiry) return;
-
+            if (!pendingFoods.length || pendingFoods.some(f => !f.dateInput.value)) return;
             const foods = loadFoods();
-            foods.push({ id: Date.now(), name, qty, expiry });
+            let id = Date.now();
+            for (const f of pendingFoods) {
+                while (foods.some(item => item.id === id)) id++;
+                foods.push({id: id++, name: f.name, qty: f.quantity + "個", expiry: f.dateInput.value});
+            }
             saveFoods(foods);
+            pendingFoods = [];
+            document.getElementById("scan-results").replaceChildren();
+            document.getElementById("save-scan").disabled = true;
+            document.getElementById("scan-status").textContent = "已新增至冰箱清單！請勿重複登錄同一批食材。";
             renderFoods();
-
-            nameInput.value = "";
-            qtyInput.value = "";
         }
 
         function deleteFood(id) {
@@ -808,7 +836,6 @@
         }
 
         window.onload = function () {
-            document.getElementById("food-expiry").value = getFormattedDateOffset(3);
             const savedKey = localStorage.getItem(API_KEY_STORAGE);
             if (savedKey) document.getElementById("ai-api-key").value = savedKey;
             renderFoods();
