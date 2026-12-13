@@ -132,15 +132,18 @@ API 回傳結果：
 
 透過 Flask API 串接 Raspberry Pi 與前端網頁，使用者可在網頁上觸發拍照辨識，取得食材名稱及數量，並設定保存日期後加入冰箱管理清單。
 
-![AIoT 網頁辨識成果](https://github.com/daphnerrrrr/Freshguard-AIoT/blob/main/ai_demo.jpeg?raw=true)
+<img width="1160" height="560" alt=" ai_demo" src="https://github.com/user-attachments/assets/daf3e2b6-131a-4ae5-8966-049facdbb90f" />
+
 
 ## 系統完整執行畫面與溫度變化
 
 以下為 FreshGuard 系統完整網頁執行畫面。系統中的模擬溫度資料每 5 秒更新一次，用來展示 IoT 溫度監控與異常警示功能。
 
 ### 第一次截圖
-![完整網頁－第一次溫度](temperature_before.jpeg)
+<img width="2360" height="1656" alt="    temperature_before jpeg：第一次截圖" src="https://github.com/user-attachments/assets/4bd42b4e-b06a-4f0a-8165-2b7b47f160ef" />
+
 
 ### 5 秒後截圖
-![完整網頁－5秒後溫度變化](temperature_after_5s.jpeg)
+<img width="2366" height="1322" alt="    temperature_after_5s jpeg：約 5 秒後截圖" src="https://github.com/user-attachments/assets/cfefa8e9-779e-425a-8ac3-34e9315f4867" />
+
 
